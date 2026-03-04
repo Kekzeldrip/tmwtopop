@@ -28,6 +28,7 @@ dofile("tests/test_usable.lua")
 dofile("tests/test_auras.lua")
 dofile("tests/test_dispatcher.lua")
 dofile("tests/test_engine.lua")
+dofile("tests/test_tmw_delegation.lua")
 
 -- Summary
 local ok = test_summary()

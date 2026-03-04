@@ -22,6 +22,10 @@ RP.COMMON = RP.COMMON or {}
 -- @param spellKey  number|string  spell ID or spell name
 -- @return name, rank, icon, castTime, minRange, maxRange, spellID
 function RP.GetSpellInfo(spellKey)
+    -- Prefer TellMeWhen wrapper (taint-safe)
+    if TMW and TMW.GetSpellInfo then
+        return TMW.GetSpellInfo(spellKey)
+    end
     if C_Spell and C_Spell.GetSpellInfo then
         local info = C_Spell.GetSpellInfo(spellKey)
         if info then
@@ -43,6 +47,10 @@ end
 
 --- Return spell icon texture.
 function RP.GetSpellTexture(spellKey)
+    -- Prefer TellMeWhen wrapper (taint-safe)
+    if TMW and TMW.GetSpellTexture then
+        return TMW.GetSpellTexture(spellKey)
+    end
     if C_Spell and C_Spell.GetSpellTexture then
         return C_Spell.GetSpellTexture(spellKey)
     end

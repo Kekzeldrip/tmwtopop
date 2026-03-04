@@ -17,6 +17,12 @@ RP.COMMON.SpellRange = SpellRange
 function SpellRange.IsSpellInRange(spellKey, unit)
     unit = unit or "target"
 
+    -- Prefer TellMeWhen wrapper (taint-safe)
+    if TMW and TMW.COMMON and TMW.COMMON.SpellRange
+       and TMW.COMMON.SpellRange.IsSpellInRange then
+        return TMW.COMMON.SpellRange.IsSpellInRange(spellKey, unit)
+    end
+
     -- Resolve name if given a spell ID (IsSpellInRange historically
     -- requires the localised name on some API versions)
     local name = spellKey

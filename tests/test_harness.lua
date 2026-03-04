@@ -210,6 +210,109 @@ UIParent = CreateFrame("Frame", "UIParent")
 C_Spell = nil
 C_UnitAuras = nil
 
+-- TellMeWhen mock (nil by default; tests enable it selectively)
+TMW = nil
+
+--- Build a TMW mock that delegates to the same underlying mock data.
+--- Call this to simulate TellMeWhen being loaded.
+function EnableMockTMW()
+    TMW = {
+        GetSpellInfo = function(spellID)
+            return GetSpellInfo(spellID)
+        end,
+        GetSpellName = function(spellID)
+            local name = GetSpellInfo(spellID)
+            return name
+        end,
+        GetSpellTexture = function(spellID)
+            return GetSpellTexture(spellID)
+        end,
+        COMMON = {
+            Cooldowns = {
+                GetSpellCooldown = function(spellKey)
+                    local start, duration, modRate = GetSpellCooldown(spellKey)
+                    start    = start    or 0
+                    duration = duration or 0
+                    modRate  = modRate  or 1
+                    local gStart, gDur = GetSpellCooldown(61304)
+                    gStart = gStart or 0
+                    gDur   = gDur   or 0
+                    local isOnGCD = false
+                    if duration > 0 and gDur > 0
+                       and math.abs(start - gStart) < 0.01
+                       and math.abs(duration - gDur) < 0.01 then
+                        isOnGCD = true
+                    end
+                    return {
+                        startTime = start,
+                        duration  = duration,
+                        modRate   = modRate,
+                        isOnGCD   = isOnGCD,
+                    }
+                end,
+                GetSpellCharges = function(spellKey)
+                    local cur, maxC, cdStart, cdDur = GetSpellCharges(spellKey)
+                    return {
+                        currentCharges    = cur    or 0,
+                        maxCharges        = maxC   or 0,
+                        cooldownStartTime = cdStart or 0,
+                        cooldownDuration  = cdDur   or 0,
+                    }
+                end,
+            },
+            SpellRange = {
+                IsSpellInRange = function(spellKey, unit)
+                    unit = unit or "target"
+                    local name = spellKey
+                    if type(spellKey) == "number" then
+                        name = GetSpellInfo(spellKey) or spellKey
+                    end
+                    local result = IsSpellInRange(name, unit)
+                    if result == 1 then return true end
+                    if result == 0 then return false end
+                    return nil
+                end,
+            },
+            SpellUsable = {
+                IsUsableSpell = function(spellKey)
+                    local usable, noMana = IsUsableSpell(spellKey)
+                    return usable and true or false, noMana and true or false
+                end,
+            },
+            Auras = {
+                GetAuraBySpellID = function(unit, spellID, filter)
+                    unit   = unit   or "player"
+                    filter = filter or "HELPFUL"
+                    for i = 1, 40 do
+                        local name, icon, count, dispelType, duration,
+                              expirationTime, source, isStealable,
+                              nameplateShowPersonal, auraSpellID =
+                              UnitAura(unit, i, filter)
+                        if not name then break end
+                        if auraSpellID == spellID then
+                            return {
+                                name           = name,
+                                icon           = icon,
+                                count          = count or 0,
+                                dispelType     = dispelType,
+                                duration       = duration or 0,
+                                expirationTime = expirationTime or 0,
+                                source         = source,
+                                spellID        = auraSpellID,
+                            }
+                        end
+                    end
+                    return nil
+                end,
+            },
+        },
+    }
+end
+
+function DisableMockTMW()
+    TMW = nil
+end
+
 -- Slash command mocks
 SLASH_ROTAPOP1 = nil
 SLASH_ROTAPOP2 = nil

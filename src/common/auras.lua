@@ -16,6 +16,12 @@ function Auras.GetAuraBySpellID(unit, spellID, filter)
     unit   = unit   or "player"
     filter = filter or "HELPFUL"
 
+    -- Prefer TellMeWhen wrapper (taint-safe)
+    if TMW and TMW.COMMON and TMW.COMMON.Auras
+       and TMW.COMMON.Auras.GetAuraBySpellID then
+        return TMW.COMMON.Auras.GetAuraBySpellID(unit, spellID, filter)
+    end
+
     -- Modern API (Dragonflight+)
     if C_UnitAuras and C_UnitAuras.GetAuraDataBySpellName then
         -- Try via spell name first

@@ -4,6 +4,7 @@
 ## Author: RotaPop Contributors
 ## Version: 0.1.0
 ## SavedVariables: RotaPopDB
+## OptionalDeps: TellMeWhen
 ## License: MIT
 
 src/core.lua

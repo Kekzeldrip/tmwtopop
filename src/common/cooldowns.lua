@@ -16,6 +16,12 @@ RP.COMMON.Cooldowns = Cooldowns
 local GCD_SPELL = 61304
 
 local function getGCDInfo()
+    -- Prefer TellMeWhen (taint-safe)
+    if TMW and TMW.COMMON and TMW.COMMON.Cooldowns
+       and TMW.COMMON.Cooldowns.GetSpellCooldown then
+        local gcd = TMW.COMMON.Cooldowns.GetSpellCooldown(GCD_SPELL)
+        return gcd.startTime or 0, gcd.duration or 0
+    end
     if GetSpellCooldown then
         local start, dur = GetSpellCooldown(GCD_SPELL)
         return start or 0, dur or 0
@@ -29,6 +35,12 @@ end
     Mirrors TMW.COMMON.Cooldowns.GetSpellCooldown
 ----------------------------------------------------------------- ]]
 function Cooldowns.GetSpellCooldown(spellKey)
+    -- Prefer TellMeWhen (taint-safe)
+    if TMW and TMW.COMMON and TMW.COMMON.Cooldowns
+       and TMW.COMMON.Cooldowns.GetSpellCooldown then
+        return TMW.COMMON.Cooldowns.GetSpellCooldown(spellKey)
+    end
+
     local start, duration, modRate
     if GetSpellCooldown then
         start, duration, modRate = GetSpellCooldown(spellKey)
@@ -60,6 +72,12 @@ end
     Mirrors TMW.COMMON.Cooldowns.GetSpellCharges
 ----------------------------------------------------------------- ]]
 function Cooldowns.GetSpellCharges(spellKey)
+    -- Prefer TellMeWhen (taint-safe)
+    if TMW and TMW.COMMON and TMW.COMMON.Cooldowns
+       and TMW.COMMON.Cooldowns.GetSpellCharges then
+        return TMW.COMMON.Cooldowns.GetSpellCharges(spellKey)
+    end
+
     local cur, maxC, cdStart, cdDur
     if GetSpellCharges then
         cur, maxC, cdStart, cdDur = GetSpellCharges(spellKey)

@@ -63,12 +63,15 @@ local BLIZZARD_EVENTS = {
     "PLAYER_ENTERING_WORLD",
     "RUNE_POWER_UPDATE",
     "RUNE_TYPE_UPDATE",
-    "COMBAT_LOG_EVENT_UNFILTERED",
 }
 
 for _, ev in ipairs(BLIZZARD_EVENTS) do
     frame:RegisterEvent(ev)
 end
+
+-- COMBAT_LOG_EVENT_UNFILTERED is optional and can cause Blizzard UI taint;
+-- register it inside pcall so the addon still loads if it is restricted.
+pcall(function() frame:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED") end)
 
 --[[ ---------------------------------------------------------------
     Dirty-flag approach  (like TellMeWhen's debounced OnUpdate)

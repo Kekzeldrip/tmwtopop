@@ -41,6 +41,10 @@ end
 
 --- Return localised spell name only.
 function RP.GetSpellName(spellKey)
+    -- Prefer TellMeWhen wrapper (taint-safe)
+    if TMW and TMW.GetSpellName then
+        return TMW.GetSpellName(spellKey)
+    end
     local name = RP.GetSpellInfo(spellKey)
     return name
 end

@@ -1,0 +1,16 @@
+## Interface: 110100
+## Title: RotaPop
+## Notes: Rotation recommendation addon inspired by TellMeWhen patterns
+## Author: RotaPop Contributors
+## Version: 0.1.0
+## SavedVariables: RotaPopDB
+## License: MIT
+
+src/core.lua
+src/dispatcher.lua
+src/common/cooldowns.lua
+src/common/range.lua
+src/common/usable.lua
+src/common/auras.lua
+src/engine.lua
+src/ui.lua
